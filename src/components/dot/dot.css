@@ -81,3 +81,32 @@ html.dot-entering .dot-stop[data-dot="hero"] .dot-stop-art {
     animation: none;
   }
 }
+
+/* ——— Dot · the "How we work" trail ——— */
+.dot-walker {
+  position: absolute;
+  pointer-events: none;
+  color: #f5f0e1; /* dark section: his outline and limbs go cream */
+  z-index: 2;
+}
+.dot-walker svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+/* a dotted trail of orange dots */
+.dot-trail {
+  height: 6px;
+  background-image: radial-gradient(circle at center, currentColor 1.7px, transparent 2.3px);
+  background-size: 12px 6px;
+  background-repeat: repeat-x;
+  background-position: 0 50%;
+}
+.dot-trail-v {
+  width: 6px;
+  background-image: radial-gradient(circle at center, currentColor 1.7px, transparent 2.3px);
+  background-size: 6px 12px;
+  background-repeat: repeat-y;
+  background-position: 50% 0;
+}

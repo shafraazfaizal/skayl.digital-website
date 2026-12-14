@@ -7,16 +7,33 @@ import { useGSAP } from "@gsap/react";
 import Container from "@/components/ui/Container";
 import { processIntro, processSteps } from "@/content/home";
 import { cn } from "@/lib/utils";
+import TrailDot from "@/components/dot/ProcessDot";
+import { DOT } from "@/components/dot/dot.config";
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
 
-// 05 — Process. Desktop: the chapter pins and an orange node travels the
-// line; each step brightens as it's reached and its description takes the
-// stage. Phones: a vertical timeline that fills as you scroll.
+// 05 — Process. Desktop: the chapter pins and Dot walks a dotted trail,
+// stopping at each step with that step's tool in hand; each step brightens as
+// he reaches it and its description takes the stage. Phones: a vertical
+// dotted timeline that Dot walks down as you scroll. Reduced motion: no
+// walking — he simply stands at the step you're looking at.
+
+/** Walk from step to step, pausing at each: the trail's scroll timeline. */
+function walkTimeline(walker: Element, axis: "x" | "y", positions: () => number[]) {
+  const tl = gsap.timeline({ defaults: { ease: "none" } });
+  tl.set(walker, { [axis]: () => positions()[0] }).to({}, { duration: DOT.trail.hold });
+  for (let i = 1; i < 5; i++)
+    tl.to(walker, { [axis]: () => positions()[i], duration: 1 }).to({}, { duration: DOT.trail.hold });
+  return tl;
+}
+
+/** The step he has reached, from where he is now. */
+const stepAt = (pos: number, positions: number[]) => positions.reduce((a, p, i) => (pos >= p - 2 ? i : a), 0);
 export default function HomeProcess() {
   const root = useRef<HTMLDivElement>(null);
   const [active, setActive] = useState(0);
   const [pinned, setPinned] = useState(false);
+  const [mStep, setMStep] = useState(0); // phones: the step Dot is at
   const n = processSteps.length;
 
   useGSAP(
@@ -24,33 +41,85 @@ export default function HomeProcess() {
       const mm = gsap.matchMedia();
       mm.add("(min-width: 768px) and (prefers-reduced-motion: no-preference)", () => {
         setPinned(true);
+        const el = root.current!;
+        const walker = el.querySelector("[data-walker='x']")!;
+        const lit = el.querySelector<HTMLElement>("[data-trail-lit]")!;
+        const track = el.querySelector<HTMLElement>("[data-track]")!;
+        const steps = [...el.querySelectorAll<HTMLElement>("[data-step]")];
+        const positions = () => steps.map((li) => li.offsetLeft);
+        let pos = positions();
         const tl = gsap.timeline({
           defaults: { ease: "none" },
           scrollTrigger: {
-            trigger: root.current,
+            trigger: el,
             start: "top top",
             end: "+=240%",
             invalidateOnRefresh: true,
             pin: "[data-pin]",
             scrub: 0.7,
-            onUpdate: (self) => setActive(Math.min(n - 1, Math.floor(self.progress * n * 0.999))),
+            onRefresh: () => (pos = positions()),
+          },
+          // runs as the scrubbed timeline renders, so it never lags behind him
+          onUpdate: () => {
+            const x = Number(gsap.getProperty(walker, "x")) || 0;
+            setActive(stepAt(x, pos));
+            // the trail lights up behind him
+            lit.style.clipPath = `inset(0 ${Math.max(0, 100 - (x / track.offsetWidth) * 100)}% 0 0)`;
           },
         });
-        const track = root.current?.querySelector<HTMLElement>("[data-track]");
-        tl.fromTo("[data-line]", { scaleX: 0 }, { scaleX: 1, duration: 1 }, 0).fromTo(
-          "[data-node]",
-          { x: 0 },
-          { x: () => track?.offsetWidth ?? 0, duration: 1 },
-          0
-        );
+        tl.add(walkTimeline(walker, "x", positions), 0);
         return () => setPinned(false);
       });
       mm.add("(max-width: 767px) and (prefers-reduced-motion: no-preference)", () => {
-        gsap.fromTo(
-          "[data-vline]",
-          { scaleY: 0 },
-          { scaleY: 1, ease: "none", scrollTrigger: { trigger: "[data-vsteps]", start: "top 62%", end: "bottom 45%", scrub: 0.6 } }
+        const el = root.current!;
+        const walker = el.querySelector("[data-walker='y']")!;
+        const lit = el.querySelector<HTMLElement>("[data-vline]")!;
+        const box = el.querySelector<HTMLElement>("[data-vsteps]")!;
+        const steps = [...el.querySelectorAll<HTMLElement>("[data-vstep]")];
+        // he stands on each step's marker
+        const positions = () => steps.map((li) => li.offsetTop + (li.querySelector<HTMLElement>("[data-marker]")?.offsetTop ?? 0) + 5);
+        let pos = positions();
+        const tl = gsap.timeline({
+          scrollTrigger: {
+            trigger: box,
+            start: "top 62%",
+            end: "bottom 45%",
+            scrub: 0.6,
+            invalidateOnRefresh: true,
+            onRefresh: () => (pos = positions()),
+          },
+          onUpdate: () => {
+            const y = Number(gsap.getProperty(walker, "y")) || 0;
+            setMStep(stepAt(y, pos));
+            lit.style.clipPath = `inset(0 0 ${Math.max(0, 100 - (y / box.offsetHeight) * 100)}% 0)`;
+          },
+        });
+        tl.add(walkTimeline(walker, "y", positions), 0);
+      });
+
+      // reduced motion: no walking — he stands at the step in the middle of the screen
+      mm.add("(prefers-reduced-motion: reduce)", () => {
+        const el = root.current!;
+        const io = new IntersectionObserver(
+          (entries) =>
+            entries.forEach((e) => {
+              if (!e.isIntersecting) return;
+              const li = e.target as HTMLElement;
+              const i = Number(li.dataset.index);
+              const phone = li.hasAttribute("data-vstep");
+              const walker = el.querySelector(`[data-walker='${phone ? "y" : "x"}']`);
+              if (phone) {
+                setMStep(i);
+                gsap.set(walker, { y: li.offsetTop + (li.querySelector<HTMLElement>("[data-marker]")?.offsetTop ?? 0) + 5 });
+              } else {
+                setActive(i);
+                gsap.set(walker, { x: li.offsetLeft });
+              }
+            }),
+          { rootMargin: "-45% 0px -45% 0px" }
         );
+        el.querySelectorAll("[data-step], [data-vstep]").forEach((li) => io.observe(li));
+        return () => io.disconnect();
       });
       return () => mm.revert();
     },
@@ -81,22 +150,27 @@ export default function HomeProcess() {
           </div>
 
           {/* desktop: the travelling line */}
-          <div className="relative mt-16 hidden md:block lg:mt-24">
-            <div data-track className="relative h-px bg-cream/15">
-              <span data-line className="absolute inset-0 origin-left bg-orange" style={{ transform: pinned ? undefined : "scaleX(1)" }} />
-              <span
-                data-node
-                aria-hidden
-                className="absolute -left-2 -top-2 h-4 w-4 rounded-full bg-orange"
-                style={{ left: pinned ? undefined : "calc(100% - 0.5rem)", boxShadow: "0 0 0 6px rgba(230,74,25,0.18), 0 0 40px 8px rgba(230,74,25,0.55)" }}
-              />
+          <div className="relative mt-24 hidden md:block lg:mt-28">
+            {/* the dotted trail, lit in orange behind Dot */}
+            <div data-track aria-hidden className="relative">
+              <div className="dot-trail text-cream/20" />
+              <div data-trail-lit className="dot-trail absolute inset-0 text-orange" style={{ clipPath: pinned ? undefined : "inset(0 0 0 0)" }} />
+              <TrailDot axis="x" step={pinned ? active : n - 1} />
             </div>
             <ol className="mt-12 grid grid-cols-5 gap-6">
               {processSteps.map((s, i) => {
                 const on = !pinned || i <= active;
                 const current = !pinned || i === active;
                 return (
-                  <li key={s.no} className="flex flex-col gap-3">
+                  <li key={s.no} data-step data-index={i} className="relative flex flex-col gap-3">
+                    {/* the step's stop on the trail */}
+                    <span
+                      aria-hidden
+                      className={cn(
+                        "absolute -top-[calc(3rem+6px)] left-0 h-[9px] w-[9px] -translate-x-1/2 rounded-full border transition-colors duration-500",
+                        on ? "border-orange bg-orange" : "border-cream/30 bg-ink"
+                      )}
+                    />
                     <span className={cn("font-display text-sm tabular-nums transition-colors duration-500", on ? "text-orange" : "text-cream/55")}>{s.no}</span>
                     <h3
                       className={cn(
@@ -122,12 +196,14 @@ export default function HomeProcess() {
 
           {/* phones: vertical timeline */}
           <div data-vsteps className="relative mt-14 pl-8 md:hidden">
-            <span aria-hidden className="absolute bottom-2 left-0 top-2 w-px bg-cream/15" />
-            <span data-vline aria-hidden className="absolute bottom-2 left-0 top-2 w-px origin-top bg-orange" />
+            <span aria-hidden className="dot-trail-v absolute bottom-2 left-0 top-2 -translate-x-1/2 text-cream/20" />
+            <span data-vline aria-hidden className="dot-trail-v absolute bottom-2 left-0 top-2 -translate-x-1/2 text-orange" />
+            <TrailDot axis="y" step={mStep} />
             <ol className="flex flex-col gap-10">
-              {processSteps.map((s) => (
-                <li key={s.no} data-cs-focus className="relative flex flex-col gap-2">
+              {processSteps.map((s, i) => (
+                <li key={s.no} data-vstep data-index={i} data-cs-focus className="relative flex flex-col gap-2">
                   <span
+                    data-marker
                     aria-hidden
                     className="absolute -left-8 top-[0.55em] h-2.5 w-2.5 -translate-x-1/2 rounded-full border border-orange bg-ink transition-[background-color,transform] duration-500 [.cs-mobile-fx_.cs-focus_&]:scale-150 [.cs-mobile-fx_.cs-focus_&]:bg-orange"
                   />

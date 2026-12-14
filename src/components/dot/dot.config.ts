@@ -66,6 +66,23 @@ export const DOT = {
     /** show the small "Welcome back." line under the hero */
     welcomeLine: true,
   },
+  /** Phase 4 — walking the "How we work" trail */
+  trail: {
+    /** his height on desktop / phones (px) */
+    heightDesktop: 92,
+    heightPhone: 58,
+    /** scroll time spent standing at each step, relative to walking between steps (1) */
+    hold: 0.7,
+    /** walk cycle: px per stride (at desktop size), leg and arm swing (deg), body bob (SVG units) */
+    stride: 46,
+    legSwing: 22,
+    armSwing: 14,
+    bob: 8,
+    /** how quickly he starts and stops striding (0–1 per frame) */
+    stepEase: 0.18,
+    /** while walking his eyes look ahead (SVG units) */
+    lookAhead: 7,
+  },
   /** remembered on this device only: someone chose a calm page without Dot */
   hiddenKey: "skayl:dot-hidden",
 } as const;

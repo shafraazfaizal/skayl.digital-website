@@ -17,11 +17,14 @@ export function DotFigure({
   wave = false,
   greet = false,
   className = "",
+  children,
 }: {
   wave?: boolean;
   /** also carry the waving arm (dot-wave.svg's arm, hand and wave lines), hidden, ready to swing up */
   greet?: boolean;
   className?: string;
+  /** accessories, drawn inside his SVG (see props.tsx) */
+  children?: React.ReactNode;
 }) {
   return (
     <svg className={className} viewBox={VIEWBOX} aria-hidden="true" focusable="false" overflow="visible">
@@ -54,6 +57,7 @@ export function DotFigure({
           </g>
         </g>
       )}
+      {children}
       {wave && (
         <g data-part="wave-lines" fill="none" stroke="currentColor" strokeWidth="6" strokeLinecap="round">
           <path d="M274 30 q10 12 0 26" />
