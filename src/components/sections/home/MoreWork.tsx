@@ -10,6 +10,7 @@ import Container from "@/components/ui/Container";
 import type { Work } from "@/content/works";
 import { cn } from "@/lib/utils";
 
+import CardDot from "@/components/dot/CardDot";
 gsap.registerPlugin(ScrollTrigger, useGSAP);
 
 type Item = { slug: string; line: string; image: string; position: string; tone: string; work: Work };
@@ -72,13 +73,15 @@ export default function MoreWork({ items }: { items: Item[] }) {
           className="flex flex-col gap-4 px-3 md:gap-6 md:px-5 motion-safe:w-max motion-safe:flex-row motion-safe:px-5 motion-safe:md:px-[max(1.25rem,calc((100vw-1280px)/2+3rem))]"
         >
           {items.map((m, i) => (
-            <Link
+            <div
               key={m.slug}
+              data-dot-card
+              className="relative shrink-0 w-full md:h-[72svh] motion-safe:h-[68svh] motion-safe:w-[84vw] motion-safe:md:h-[72svh] motion-safe:md:w-[min(72vw,1100px)]"
+            >
+            <CardDot project={m.slug} place={{ left: "40%" }} height={112} />
+            <Link
               href={`/works/${m.slug}`}
-              className={cn(
-                "group relative flex shrink-0 flex-col overflow-hidden rounded-[24px] text-cream md:block md:rounded-[32px]",
-                "w-full md:h-[72svh] motion-safe:h-[68svh] motion-safe:w-[84vw] motion-safe:md:h-[72svh] motion-safe:md:w-[min(72vw,1100px)]"
-              )}
+              className="group relative flex h-full w-full flex-col overflow-hidden rounded-[24px] text-cream md:block md:rounded-[32px]"
               style={{ backgroundColor: m.tone }}
             >
               {/* image: top half on phones, full-bleed on larger screens */}
@@ -101,7 +104,7 @@ export default function MoreWork({ items }: { items: Item[] }) {
                   <span className="text-[10px] uppercase tracking-[0.25em] text-cream/65 md:text-[11px]">
                     {String(i + 2).padStart(2, "0")} · {m.work.category ?? m.work.services.slice(0, 2).join(" / ")} · {m.work.year}
                   </span>
-                  <h3 className="display text-[2.6rem] leading-none md:text-7xl">{m.work.title}</h3>
+                  <h3 data-dot-title className="display text-[2.6rem] leading-none md:text-7xl">{m.work.title}</h3>
                   <p className="max-w-md text-[15px] leading-relaxed text-cream/75">{m.line}</p>
                 </div>
                 <span className="inline-flex shrink-0 items-center gap-3 text-[11px] uppercase tracking-[0.25em] text-cream/80 transition-colors group-hover:text-cream">
@@ -112,6 +115,7 @@ export default function MoreWork({ items }: { items: Item[] }) {
                 </span>
               </div>
             </Link>
+            </div>
           ))}
 
           {/* the end of the line: every project */}

@@ -4,6 +4,7 @@ import MediaSlot from "@/components/case-study/MediaSlot";
 import { BrowserFrame } from "@/components/case-study/Frames";
 import { cn } from "@/lib/utils";
 
+import CardDot from "@/components/dot/CardDot";
 export type ShowcaseVisual =
   | { kind: "image"; src: string | null; alt: string; position?: string; bg?: string }
   | { kind: "browser"; src: string; alt: string; url: string; bg: string }
@@ -75,7 +76,7 @@ function Head({ it }: { it: ShowcaseItem }) {
         <span aria-hidden className="h-px w-8 bg-line" />
         {it.disciplines}
       </span>
-      <h2 id={`${it.slug}-title`} data-cs="lines" className="display text-[2.9rem] leading-[0.95] sm:text-6xl lg:text-7xl">
+      <h2 id={`${it.slug}-title`} data-dot-title data-cs="lines" className="display text-[2.9rem] leading-[0.95] sm:text-6xl lg:text-7xl">
         <Link href={it.href} className="inline-block transition-transform duration-700 ease-skayl-out group-hover:translate-x-2 focus-visible:outline-none">
           {it.title}
         </Link>
@@ -144,6 +145,7 @@ export default function ProjectShowcase({ item, imageRight }: { item: ShowcaseIt
   const full = item.layout === "full";
   const media = (
     <div className="relative">
+      <CardDot project={item.slug} place={imageRight ? { left: "9%" } : { right: "9%" }} />
       <div
         data-wk-window
         data-wk-media
@@ -185,6 +187,7 @@ export default function ProjectShowcase({ item, imageRight }: { item: ShowcaseIt
       aria-labelledby={`${item.slug}-title`}
       data-wk-project={item.no}
       data-wk-title={item.title}
+      data-dot-card
       className="group relative scroll-mt-24 px-5 md:px-12 [&:has(a:focus-visible)]:outline [&:has(a:focus-visible)]:outline-2 [&:has(a:focus-visible)]:outline-offset-8 [&:has(a:focus-visible)]:outline-ink"
     >
       {full ? (

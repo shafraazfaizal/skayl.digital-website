@@ -7,6 +7,7 @@ import { works } from "@/content/works";
 import MoreWork from "./MoreWork";
 
 import DotStop from "@/components/dot/DotStop";
+import CardDot from "@/components/dot/CardDot";
 // 03 — Selected work. JMA UK leads as the flagship: a composition of the
 // platform's real screens. The other projects follow as a sideways-scrolling
 // sequence (MoreWork).
@@ -67,7 +68,8 @@ export default function HomeWork() {
       </Container>
 
       {/* Flagship — JMA UK */}
-      <div className="mt-16 px-3 md:mt-24 md:px-5">
+      <div data-dot-card className="relative mt-16 px-3 md:mt-24 md:px-5">
+        <CardDot project={f.slug} place={{ left: "44%" }} />
         <Link
           href={`/works/${f.slug}`}
           className="group relative grid overflow-hidden rounded-[24px] bg-ink text-cream md:grid-cols-[0.78fr_1.22fr] md:rounded-[32px]"
@@ -88,7 +90,7 @@ export default function HomeWork() {
               </span>
             </div>
             <div className="flex flex-col gap-6">
-              <h3 data-cs="lines" className="display text-[18vw] leading-[0.86] md:text-[6.5rem] lg:text-[8rem]">
+              <h3 data-dot-title data-cs="lines" className="display text-[18vw] leading-[0.86] md:text-[6.5rem] lg:text-[8rem]">
                 {jma.title}
               </h3>
               <p data-cs="fade" className="max-w-md text-[16px] leading-relaxed text-cream/70 md:text-[17px]">

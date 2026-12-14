@@ -53,6 +53,9 @@ export default function WorksExhibition({ items, disciplines }: { items: Showcas
             scrollTrigger: { trigger: el, start: "top 95%", end: "top 35%", scrub: 0.8 },
           });
           tl.fromTo(el, { clipPath: "inset(9% 7% 9% 7% round 40px)" }, { clipPath: "inset(0% 0% 0% 0% round 0px)" }, 0);
+          // Dot (behind the card's top edge) follows the edge as the window opens
+          if (el.parentElement)
+            tl.fromTo(el.parentElement, { "--dot-edge": () => `${el.offsetHeight * 0.09}px` }, { "--dot-edge": "0px" }, 0);
           if (inner) tl.fromTo(inner, { scale: 1.18 }, { scale: 1 }, 0);
         });
 

@@ -2,6 +2,7 @@ import Link from "next/link";
 import MediaSlot from "./MediaSlot";
 import type { Work } from "@/content/works";
 
+import CardDot from "@/components/dot/CardDot";
 /** Full-width clickable hand-off into the next case study. */
 export default function NextProject({ work, image }: { work: Work; image: string | null }) {
   return (
@@ -15,6 +16,8 @@ export default function NextProject({ work, image }: { work: Work; image: string
         </Link>
         <span className="hidden sm:inline">Up next</span>
       </div>
+      <div data-dot-card className="relative">
+      <CardDot project={work.slug} place={{ left: "44%" }} />
       <Link
         href={`/works/${work.slug}`}
         data-cursor
@@ -41,6 +44,7 @@ export default function NextProject({ work, image }: { work: Work; image: string
 
             <div className="flex flex-col gap-6">
               <h2
+                data-dot-title
                 data-cs="lines"
                 className="display text-6xl leading-[0.9] sm:text-7xl md:text-8xl lg:text-[8.5rem]"
               >
@@ -86,6 +90,7 @@ export default function NextProject({ work, image }: { work: Work; image: string
           </div>
         </div>
       </Link>
+      </div>
     </section>
   );
 }

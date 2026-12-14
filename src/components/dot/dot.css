@@ -110,3 +110,24 @@ html.dot-entering .dot-stop[data-dot="hero"] .dot-stop-art {
   background-repeat: repeat-y;
   background-position: 50% 0;
 }
+
+/* ——— Dot · peeking over the project cards ——— */
+/* a window that ends at the card's top edge: he hides behind it */
+.dot-peek {
+  position: absolute;
+  bottom: 100%;
+  /* a card whose visible top edge moves (e.g. an opening window) sets this */
+  translate: 0 var(--dot-edge, 0px);
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 5;
+}
+.dot-peek-body {
+  width: 100%;
+}
+.dot-peek-body svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}

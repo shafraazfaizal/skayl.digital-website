@@ -83,6 +83,19 @@ export const DOT = {
     /** while walking his eyes look ahead (SVG units) */
     lookAhead: 7,
   },
+  /** Phase 5 — peeking over the project cards */
+  card: {
+    /** his full height (px); only his top part ever shows above the card */
+    height: 128,
+    /** how much of the figure shows when he's popped up (head, arms, prop) */
+    shown: 0.62,
+    /** at rest, just the top of his head peeks over the edge (share of head) */
+    peek: 0.3,
+    pop: 0.45,
+    duck: 0.3,
+    /** phones: how long he stays up after the card passes mid-screen (ms) */
+    touchUpMs: 2500,
+  },
   /** remembered on this device only: someone chose a calm page without Dot */
   hiddenKey: "skayl:dot-hidden",
 } as const;

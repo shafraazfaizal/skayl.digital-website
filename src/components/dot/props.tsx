@@ -63,3 +63,52 @@ export const Sprout = () => (
 );
 
 export const STEP_PROPS = [Pencil, Ruler, Laptop, Rocket, Sprout];
+
+/* ——— Phase 5: one prop per project, for the case-study cards ——— */
+
+/** Shajara Tea — a glass of tea, still steaming */
+export const TeaGlass = () => (
+  <g>
+    <path d="M216 214 L224 300 H264 L272 214 Z" fill="#E64A19" stroke="none" />
+    <path d="M210 196 L222 304 H266 L278 196" {...line} />
+    <path d="M232 180 q-10 -14 0 -28 q10 -14 0 -28 M256 182 q-10 -14 0 -28" {...line} strokeWidth={6} />
+  </g>
+);
+
+/** Framed Splendor — a small round LED mirror with its glowing rim */
+export const LedMirror = () => (
+  <g>
+    <circle cx="252" cy="232" r="64" fill="none" stroke="#E64A19" strokeWidth="22" opacity="0.28" />
+    <circle cx="252" cy="232" r="60" fill="none" stroke="#E64A19" strokeWidth="9" />
+    <circle cx="252" cy="232" r="48" {...line} />
+    <path d="M226 210 l20 -20 M234 226 l30 -30" {...line} strokeWidth={6} opacity="0.55" />
+  </g>
+);
+
+/** JMA UK — a megaphone, for a charity with a lot to say */
+export const Megaphone = () => (
+  <g transform="translate(234 300) rotate(-32)">
+    <path d="M-6 -10 V-44 L82 -78 V24 Z" {...solid} />
+    <path d="M-6 -10 L-6 12 L14 12 L14 -4" {...line} />
+    <path d="M98 -52 q14 22 0 44 M114 -64 q24 34 0 68" {...line} strokeWidth={6} />
+  </g>
+);
+
+/** AutoVive — a spray bottle in one hand, a cloth over the other arm */
+export const SprayKit = () => (
+  <g>
+    <rect x="218" y="226" width="40" height="80" rx="8" {...solid} />
+    <path d="M228 226 V204 H248 V226 M232 204 V188 H264 l10 8 M248 196 l-6 18" {...line} />
+    <circle cx="288" cy="184" r="4" fill="currentColor" />
+    <circle cx="300" cy="196" r="4" fill="currentColor" />
+    <circle cx="298" cy="172" r="4" fill="currentColor" />
+    <path d="M50 232 H84 L80 290 L72 280 L64 292 L56 280 L50 288 Z" {...solid} />
+  </g>
+);
+
+export const PROJECT_PROPS: Record<string, () => React.JSX.Element> = {
+  "shajara-tea": TeaGlass,
+  "framed-splendor": LedMirror,
+  "jma-uk": Megaphone,
+  autovive: SprayKit,
+};
