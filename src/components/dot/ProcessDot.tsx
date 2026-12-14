@@ -3,6 +3,7 @@
 import { useEffect, useRef } from "react";
 import { gsap } from "gsap";
 import { DOT } from "./dot.config";
+import "./dot.css";
 import { DotFigure } from "./parts";
 import { STEP_PROPS } from "./props";
 import { lerp, onFrame } from "./director";

@@ -3,12 +3,13 @@
 import { useEffect } from "react";
 import { gsap } from "gsap";
 import { DOT } from "./dot.config";
-import { bus, canHover, clamp, isHidden, lerp, onFrame, pointer, prefersReducedMotion, scroll } from "./director";
+import { applyHidden, between, bus, canHover, clamp, isHidden, isNight, lerp, onFrame, pointer, prefersReducedMotion, scroll } from "./director";
 import { fullStopInk } from "./glyph";
 import "./dot.css";
 
 const C = DOT.stop;
 const H = DOT.hero;
+const D = DOT.delight;
 
 /**
  * The full stop at the end of a SKAYL headline — Dot, asleep.
@@ -41,6 +42,11 @@ export default function DotStop({ hero = false }: { hero?: boolean }) {
               <circle data-part="eye-l" cx="35" cy="46" r="7" />
               <circle data-part="eye-r" cx="65" cy="46" r="7" />
             </g>
+            {/* dizzy eyes (Phase 7), hidden until he's spun round */}
+            <g data-part="spirals" fill="none" stroke="#0F0505" strokeWidth="3" strokeLinecap="round" opacity="0">
+              <path d="M35 46 m0 0 a2 2 0 1 1 3 1 a5 5 0 1 1 -7 -6 a8 8 0 1 1 10 10" />
+              <path d="M65 46 m0 0 a2 2 0 1 1 3 1 a5 5 0 1 1 -7 -6 a8 8 0 1 1 10 10" />
+            </g>
           </g>
         </g>
         </g>
@@ -61,6 +67,7 @@ type Stop = {
   look: SVGGElement;
   eyes: SVGGElement;
   eyeR: SVGCircleElement;
+  spirals: SVGGElement;
   base: HTMLElement;
   awake: boolean;
   ratio: number; // ink width ÷ height: how much he rounds up when he wakes
@@ -85,8 +92,151 @@ let heroIO: IntersectionObserver | null = null;
 const lastTap = { x: 0, y: 0, t: 0 };
 const tilt = { x: 0, y: 0, on: false };
 
+/* ——— Phase 7: the hero Dot's little life ——— */
+let heroAsleep = false;
+let heroDizzy = false;
+let idleTimer = 0;
+let sleepTimer = 0;
+const pokes: number[] = [];
+const heroStops = () =>
+  [...document.querySelectorAll<HTMLElement>('.dot-stop[data-dot="hero"]')].map(get).filter((x): x is Stop => !!x);
+
+/** dot.blink() / dot.yawn() — every few seconds while he's awake and idle */
+function idleLife() {
+  clearTimeout(idleTimer);
+  idleTimer = window.setTimeout(() => {
+    if (heroAwake && !heroAsleep && !heroDizzy && heroVisible && !document.hidden)
+      heroStops().forEach((s) => (isNight() && Math.random() < D.yawnChance ? yawn(s) : blink(s)));
+    idleLife();
+  }, between(isNight() ? D.blinkEveryNight : D.blinkEvery));
+}
+function blink(s: Stop) {
+  if (reduced()) gsap.fromTo(s.eyes, { opacity: 1 }, { opacity: 0, duration: 0.06, yoyo: true, repeat: 1 });
+  else gsap.fromTo(s.eyes, { scaleY: 1 }, { scaleY: 0.1, svgOrigin: "50 46", duration: 0.06, yoyo: true, repeat: 1 });
+}
+function yawn(s: Stop) {
+  if (reduced()) return blink(s);
+  gsap
+    .timeline()
+    .to(s.eyes, { scaleY: 0.25, svgOrigin: "50 46", duration: 0.4, ease: "sine.inOut" })
+    .to(s.round, { scaleY: s.ratio * 1.1, svgOrigin: "50 100", duration: 0.5, ease: "sine.inOut" }, 0)
+    .to(s.round, { scaleY: s.ratio, duration: 0.5, ease: "sine.inOut" }, 1.1)
+    .to(s.eyes, { scaleY: 1, duration: 0.3 }, 1.2);
+}
+
+/** dot.sleep() — nobody's around: his eyes droop, he settles down, and z's rise */
+let zLayer: HTMLElement | null = null;
+const zTweens: gsap.core.Timeline[] = [];
+function fallAsleep() {
+  if (!heroAwake || heroAsleep || heroDizzy || !heroVisible) return;
+  heroAsleep = true;
+  heroStops().forEach((s) => {
+    s.stopLoop?.();
+    s.stopLoop = null;
+    gsap.killTweensOf([s.eyes, s.round]);
+    gsap
+      .timeline()
+      .to(s.eyes, { scaleY: 0.35, svgOrigin: "50 46", duration: 0.8, ease: "sine.inOut" })
+      .to(s.eyes, { scaleY: 0.08, duration: 0.6, ease: "sine.in" }, "+=0.5")
+      .to(s.round, { scaleY: 1, svgOrigin: "50 100", duration: 0.6, ease: "sine.inOut" }, "<"); // settles into the oval
+    if (reduced()) return;
+    // little z's drifting up from him
+    const r = s.svg.getBoundingClientRect();
+    zLayer = document.createElement("div");
+    zLayer.className = "dot-z";
+    zLayer.setAttribute("aria-hidden", "true");
+    Object.assign(zLayer.style, { left: `${r.right}px`, top: `${r.top}px`, fontSize: `${Math.max(10, r.height * 0.9)}px` });
+    document.body.appendChild(zLayer);
+    for (let i = 0; i < 3; i++) {
+      const z = document.createElement("span");
+      z.textContent = "z";
+      zLayer.appendChild(z);
+      zTweens.push(
+        gsap
+          .timeline({ repeat: -1, delay: 1.2 + i * 0.8, repeatDelay: 0.4 })
+          .fromTo(z, { x: 0, y: 0, scale: 0.6 }, { x: 10 + i * 4, y: -36 - i * 6, scale: 1.1, duration: 2.4, ease: "sine.out" }, 0)
+          .fromTo(z, { opacity: 0 }, { opacity: 1, duration: 0.4 }, 0)
+          .to(z, { opacity: 0, duration: 0.6 }, 1.8)
+      );
+    }
+  });
+}
+/** dot.wake() after a nap — a startled blink, and back to watching */
+function wakeFromNap() {
+  if (!heroAsleep) return;
+  heroAsleep = false;
+  zTweens.splice(0).forEach((t) => t.kill());
+  zLayer?.remove();
+  zLayer = null;
+  heroStops().forEach((s) => {
+    gsap.killTweensOf([s.eyes, s.round]);
+    gsap.set(s.round, { scaleY: s.ratio, svgOrigin: "50 100" });
+    gsap.fromTo(s.eyes, { scaleY: 1.35, opacity: 1 }, { scaleY: 1, svgOrigin: "50 46", duration: 0.35, ease: "back.out(3)" });
+    if (!reduced() && !s.stopLoop) s.stopLoop = onFrame(() => track(s));
+  });
+}
+function resetSleep() {
+  wakeFromNap();
+  clearTimeout(sleepTimer);
+  sleepTimer = window.setTimeout(fallAsleep, D.sleepAfter);
+}
+
+/** dot.dizzy() — tapped too many times: spiral eyes, a wobble, then he shakes it off */
+function dizzy() {
+  if (heroDizzy) return;
+  heroDizzy = true;
+  heroStops().forEach((s) => {
+    gsap.killTweensOf([s.eyes, s.spirals, s.body, s.eyeR]);
+    // back on the ground first if a hop was mid-air
+    gsap.to(s.body, { x: 0, y: 0, scaleX: 1, scaleY: 1, svgOrigin: "50 100", duration: 0.15, ease: "power2.in" });
+    gsap.set(s.eyeR, { scaleY: 1 });
+    gsap.set(s.eyes, { opacity: 0 });
+    gsap.set(s.spirals, { opacity: 1 });
+    const tl = gsap.timeline({
+      onComplete: () => {
+        heroDizzy = false;
+        gsap.set(s.spirals, { opacity: 0, rotation: 0 });
+        gsap.set(s.eyes, { opacity: 1, scaleY: 1 });
+      },
+    });
+    if (reduced()) {
+      tl.to({}, { duration: D.dizzyFor });
+      return;
+    }
+    tl.to(s.spirals.children, { rotation: 720, transformOrigin: "50% 50%", duration: D.dizzyFor, ease: "none" }, 0)
+      .to(s.body, { rotation: 12, svgOrigin: "50 100", duration: 0.25, yoyo: true, repeat: 1, ease: "sine.inOut" }, 0.15)
+      .to(s.body, { rotation: -12, svgOrigin: "50 100", duration: 0.25, yoyo: true, repeat: 1, ease: "sine.inOut" }, 0.5)
+      .to(s.body, { rotation: 8, svgOrigin: "50 100", duration: 0.25, yoyo: true, repeat: 1, ease: "sine.inOut" }, 1)
+      .to(s.body, { rotation: -6, svgOrigin: "50 100", duration: 0.25, yoyo: true, repeat: 1, ease: "sine.inOut" }, 1.5)
+      // the shake that clears his head
+      .to(s.body, { x: 6, duration: 0.05, yoyo: true, repeat: 5, ease: "none" }, D.dizzyFor)
+      .set(s.body, { x: 0, rotation: 0 });
+  });
+}
+
+/** Someone tapped (or pressed the "Say hi to Dot" button on) the hero Dot. */
+export function heroPoke(at?: { x: number; y: number }) {
+  const now = performance.now();
+  pokes.push(now);
+  while (pokes.length && now - pokes[0] > D.dizzyWindow) pokes.shift();
+  resetSleep();
+  if (pokes.length >= D.dizzyTaps) {
+    pokes.length = 0;
+    return dizzy();
+  }
+  if (heroDizzy) return;
+  heroStops().forEach((s) => {
+    if (at) s.tap = at;
+    hop(s);
+  });
+}
+
 /** Wake the hero full stop for good (after the entrance, or straight away). */
 export function heroWake(instant = false) {
+  if (!heroAwake) {
+    idleLife();
+    resetSleep();
+  }
   heroAwake = true;
   document.querySelectorAll<HTMLElement>('.dot-stop[data-dot="hero"]').forEach((el) => {
     const s = get(el);
@@ -114,6 +264,7 @@ function get(el: HTMLElement): Stop | null {
     look: part("look"),
     eyes: part("eyes"),
     eyeR: part("eye-r"),
+    spirals: part("spirals"),
     awake: false,
     ratio: 1,
     eyeX: 0,
@@ -232,7 +383,7 @@ function wake(s: Stop, instant = false) {
 
 /** dot.sleep() — after a while, his eyes slowly close and he settles back into the full stop */
 function sleepSoon(s: Stop, ms: number = C.awakeMs) {
-  if (s.hero && heroAwake) return; // the hero full stop never nods off (until Phase 7's sleepy mode)
+  if (s.hero && heroAwake) return; // the hero full stop stays awake (he only naps when nobody's around)
   clearTimeout(s.sleepTimer);
   s.sleepTimer = window.setTimeout(() => {
     s.awake = false;
@@ -319,7 +470,7 @@ function startStops() {
     entries.forEach((e) => {
       heroVisible = e.isIntersecting;
       const s = get(e.target as HTMLElement);
-      if (s && heroVisible && heroAwake && !s.stopLoop && !reduced()) s.stopLoop = onFrame(() => track(s));
+      if (s && heroVisible && heroAwake && !heroAsleep && !s.stopLoop && !reduced()) s.stopLoop = onFrame(() => track(s));
     })
   );
 
@@ -387,7 +538,27 @@ function startStops() {
   document.addEventListener("focusin", (e) => inHost(e.target).forEach((s) => wake(s)));
   document.addEventListener("focusout", (e) => inHost(e.target).forEach((s) => sleepSoon(s)));
 
-  // site-wide moments (e.g. the "type dot" easter egg in a later phase)
+  // any sign of life wakes a napping hero Dot and restarts the nap timer
+  (["pointermove", "pointerdown", "keydown", "scroll", "touchstart", "wheel"] as const).forEach((type) =>
+    window.addEventListener(type, () => heroAwake && resetSleep(), { passive: true })
+  );
+
+  // type the secret word anywhere (not in a field): every full stop wakes up
+  let typed = "";
+  window.addEventListener("keydown", (e) => {
+    const t = e.target as HTMLElement | null;
+    if (t?.closest("input, textarea, select, [contenteditable='true']") || e.metaKey || e.ctrlKey || e.altKey) return;
+    if (e.key.length !== 1) return;
+    typed = (typed + e.key.toLowerCase()).slice(-D.secretWord.length);
+    if (typed === D.secretWord) {
+      typed = "";
+      bus.emit("stops:wake");
+    }
+  });
+
+  applyHidden();
+
+  // site-wide moments: wake every full stop at once
   bus.on("stops:wake", () =>
     document.querySelectorAll<HTMLElement>(".dot-stop").forEach((el) => {
       const s = get(el);

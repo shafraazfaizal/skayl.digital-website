@@ -186,3 +186,64 @@ html.dot-entering .dot-stop[data-dot="hero"] .dot-stop-art {
   background: #e64a19;
   translate: -50% -50%;
 }
+
+/* ——— Dot · moments of delight ——— */
+/* the real button over the hero Dot: "Say hi to Dot" */
+.dot-hero-btn {
+  position: absolute;
+  width: 44px;
+  height: 44px;
+  margin: -22px 0 0 -22px;
+  border-radius: 999px;
+  background: transparent;
+  z-index: 3;
+  cursor: pointer;
+}
+.dot-hero-btn:focus-visible {
+  outline: 2px solid #e64a19;
+  outline-offset: 2px;
+}
+/* sleepy z's rising from the hero Dot */
+.dot-z {
+  position: fixed;
+  z-index: 40;
+  pointer-events: none;
+  font-family: var(--font-display);
+  font-weight: 600;
+  line-height: 1;
+  color: #e64a19;
+}
+.dot-z span {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  opacity: 0;
+}
+/* the footer Dot, sitting on the line */
+.dot-footer {
+  position: absolute;
+  right: 0; /* phones: at the end of the line, beside the text (which leaves him room) */
+  pointer-events: none;
+  color: #f5f0e1;
+}
+@media (min-width: 768px) {
+  .dot-footer {
+    right: 16%;
+  }
+}
+.dot-footer svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+/* "Hide Dot": every extra Dot tucks away (full stops go back to plain dots) */
+html.dot-hidden .dot-walker,
+html.dot-hidden .dot-peek,
+html.dot-hidden .dot-form,
+html.dot-hidden .dot-footer,
+html.dot-hidden .dot-hero-btn,
+html.dot-hidden .dot-hero-fall,
+html.dot-hidden .dot-z {
+  display: none;
+}

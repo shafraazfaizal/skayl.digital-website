@@ -4,9 +4,10 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { gsap } from "gsap";
 import { DOT } from "./dot.config";
+import "./dot.css";
 import { ART, DotFigure } from "./parts";
 import { isHidden, prefersReducedMotion, visit } from "./director";
-import { heroWake } from "./DotStop";
+import { heroPoke, heroWake } from "./DotStop";
 
 const H = DOT.hero;
 const G = DOT.returning;
@@ -43,6 +44,8 @@ const markPlayed = () => {
 export default function HeroDot() {
   const [show, setShow] = useState(false);
   const [welcome, setWelcome] = useState(false);
+  const [btn, setBtn] = useState<{ left: number; top: number } | null>(null);
+  const btnHost = useRef<HTMLSpanElement>(null);
   const fig = useRef<HTMLDivElement>(null);
   const plan = useRef<"drop" | "awake" | "none">("none");
   const greet = useRef(false); // a returning visitor, first time on the home page this visit
@@ -204,8 +207,45 @@ export default function HeroDot() {
     };
   }, []);
 
+  // Phase 7 — a real button over the hero Dot ("Say hi to Dot"), so tapping
+  // him (5 quick taps makes him dizzy) works from the keyboard too. It lives
+  // outside the headline so the heading still reads cleanly.
+  useEffect(() => {
+    if (isHidden()) return;
+    const host = btnHost.current?.parentElement;
+    if (!host) return;
+    const place = () => {
+      const art = document.querySelector('.dot-stop[data-dot="hero"] .dot-stop-art');
+      if (!art || document.documentElement.classList.contains("dot-entering")) return;
+      const a = art.getBoundingClientRect();
+      const h = host.getBoundingClientRect();
+      if (!a.width) return;
+      setBtn({ left: a.left + a.width / 2 - h.left, top: a.top + a.height / 2 - h.top });
+    };
+    const t = window.setInterval(place, 500); // follows the headline as it settles
+    const stop = window.setTimeout(() => clearInterval(t), (H.startDelay + 4) * 1000);
+    const ro = new ResizeObserver(place);
+    ro.observe(host);
+    place();
+    return () => {
+      clearInterval(t);
+      clearTimeout(stop);
+      ro.disconnect();
+    };
+  }, []);
+
   return (
     <>
+      <span ref={btnHost} hidden />
+      {btn && (
+        <button
+          type="button"
+          className="dot-hero-btn"
+          aria-label="Say hi to Dot"
+          style={{ left: btn.left, top: btn.top }}
+          onClick={(e) => heroPoke(e.detail ? { x: e.clientX, y: e.clientY } : undefined)}
+        />
+      )}
       {welcome && <p className="dot-welcome">Welcome back.</p>}
       {show &&
         typeof document !== "undefined" &&

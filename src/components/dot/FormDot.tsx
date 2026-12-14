@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { gsap } from "gsap";
 import { DOT } from "./dot.config";
+import "./dot.css";
 import { ART, DotFigure } from "./parts";
 import { bus, clamp, isHidden, lerp, onFrame, prefersReducedMotion } from "./director";
 
@@ -48,6 +49,10 @@ export default function FormDot() {
   useEffect(() => {
     setH(window.matchMedia("(max-width: 767px)").matches ? F.heightPhone : F.height);
     setOn(!isHidden());
+    const off = bus.on("dot:hidden", (hidden) => setOn(!hidden));
+    return () => {
+      off();
+    }; // follows the footer toggle live
   }, []);
 
   useEffect(() => {

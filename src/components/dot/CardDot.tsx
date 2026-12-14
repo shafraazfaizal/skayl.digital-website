@@ -3,9 +3,10 @@
 import { useEffect, useRef, useState } from "react";
 import { gsap } from "gsap";
 import { DOT } from "./dot.config";
+import "./dot.css";
 import { DotFigure } from "./parts";
 import { PROJECT_PROPS } from "./props";
-import { canHover, clamp, isHidden, prefersReducedMotion } from "./director";
+import { bus, canHover, clamp, isHidden, prefersReducedMotion } from "./director";
 
 const K = DOT.card;
 
@@ -36,7 +37,14 @@ export default function CardDot({
   const [on, setOn] = useState(false);
   const Prop = PROJECT_PROPS[project];
 
-  useEffect(() => setOn(!isHidden()), []);
+  // shown unless "Hide Dot" is on — and follows the footer toggle live
+  useEffect(() => {
+    setOn(!isHidden());
+    const off = bus.on("dot:hidden", (hidden) => setOn(!hidden));
+    return () => {
+      off();
+    };
+  }, []);
 
   useEffect(() => {
     const win = ref.current;

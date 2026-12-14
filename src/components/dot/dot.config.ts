@@ -114,6 +114,34 @@ export const DOT = {
     confetti: 16,
     celebrate: 1.2,
   },
+  /** Phase 7 — moments of delight */
+  delight: {
+    /** dizzy: this many taps on the hero Dot within this time (ms)… */
+    dizzyTaps: 5,
+    dizzyWindow: 2000,
+    /** …and he's dizzy for this long (s) before shaking it off */
+    dizzyFor: 2,
+    /** sleepy: no pointer, scroll, key or touch for this long (ms) */
+    sleepAfter: 45000,
+    /** idle blinks: a random gap between these (ms); slower at night */
+    blinkEvery: [3000, 7000],
+    blinkEveryNight: [6000, 10000],
+    /** night is between these hours, local time */
+    nightFrom: 21,
+    nightTo: 5,
+    /** at night, the chance an idle moment is a yawn instead of a blink */
+    yawnChance: 0.3,
+    /** type this anywhere (not in a field) to wake every full stop on screen */
+    secretWord: "dot",
+    /** the footer Dot */
+    footerHeight: 84,
+    footerHeightPhone: 68,
+    /** legs swinging (deg) and how long one swing takes (s) */
+    legSwing: 9,
+    swingDur: 1.6,
+    /** wait at least this long between footer waves (ms) */
+    waveEvery: 8000,
+  },
   /** remembered on this device only: someone chose a calm page without Dot */
   hiddenKey: "skayl:dot-hidden",
 } as const;

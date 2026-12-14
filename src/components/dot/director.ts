@@ -90,8 +90,20 @@ export function setHidden(hidden: boolean) {
     if (hidden) localStorage.setItem(DOT.hiddenKey, "1");
     else localStorage.removeItem(DOT.hiddenKey);
   } catch {}
+  applyHidden();
   bus.emit("dot:hidden", hidden);
 }
+/** Mirror the "Hide Dot" choice on <html>, so CSS can tuck every Dot away. */
+export function applyHidden() {
+  if (typeof document !== "undefined") document.documentElement.classList.toggle("dot-hidden", isHidden());
+}
+
+/** Night time, by the visitor's own clock. */
+export function isNight() {
+  const h = new Date().getHours();
+  return h >= DOT.delight.nightFrom || h < DOT.delight.nightTo;
+}
+export const between = ([lo, hi]: readonly number[]) => lo + Math.random() * (hi - lo);
 
 export const prefersReducedMotion = () =>
   typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;

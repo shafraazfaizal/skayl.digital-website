@@ -1,6 +1,7 @@
 import Link from "next/link";
 import Wordmark from "@/components/ui/Wordmark";
 import BackToTop from "@/components/ui/BackToTop";
+import FooterDot from "@/components/dot/FooterDot";
 import { footer } from "@/content/navigation";
 
 export default function Footer() {
@@ -45,10 +46,12 @@ export default function Footer() {
               ))}
             </div>
 
-            <div className="mt-20 flex flex-col gap-3 text-sm text-cream/55 md:flex-row md:items-center md:justify-between">
+            {/* the footer line — Dot sits on it, legs dangling (see FooterDot) */}
+            <div className="relative mt-20 flex flex-col gap-3 border-t border-cream/15 pr-16 pt-6 text-sm text-cream/55 md:flex-row md:items-center md:justify-between md:pr-0">
               <span>© {new Date().getFullYear()} SKAYL. All rights reserved.</span>
               <span className="md:order-last">UK &amp; Sri Lanka</span>
               <BackToTop />
+              <FooterDot />
             </div>
 
           <div className="mt-8 pb-2">
