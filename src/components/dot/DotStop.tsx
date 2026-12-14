@@ -8,6 +8,7 @@ import { fullStopInk } from "./glyph";
 import "./dot.css";
 
 const C = DOT.stop;
+const H = DOT.hero;
 
 /**
  * The full stop at the end of a SKAYL headline — Dot, asleep.
@@ -25,11 +26,11 @@ const C = DOT.stop;
  * Art: dot-fullstop.svg, unchanged. The master's ids (#head, #eyes, #eye-l,
  * #eye-r) become data-part names, because ids can't repeat on a page.
  */
-export default function DotStop() {
+export default function DotStop({ hero = false }: { hero?: boolean }) {
   useEffect(startStops, []);
 
   return (
-    <span className="dot-stop text-orange">
+    <span className="dot-stop text-orange" data-dot={hero ? "hero" : undefined}>
       .
       <svg className="dot-stop-art" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" focusable="false">
         <g data-part="round">
@@ -68,6 +69,7 @@ type Stop = {
   tap: { x: number; y: number } | null;
   sleepTimer: number;
   stopLoop: (() => void) | null;
+  hero: boolean;
 };
 
 const stops = new WeakMap<HTMLElement, Stop>();
@@ -75,6 +77,25 @@ let started = false;
 let ro: ResizeObserver;
 let io: IntersectionObserver | null = null;
 const reduced = () => prefersReducedMotion();
+
+/* ——— the hero full stop stays awake and watches the whole page ——— */
+let heroAwake = false;
+let heroVisible = true;
+let heroIO: IntersectionObserver | null = null;
+const lastTap = { x: 0, y: 0, t: 0 };
+const tilt = { x: 0, y: 0, on: false };
+
+/** Wake the hero full stop for good (after the entrance, or straight away). */
+export function heroWake(instant = false) {
+  heroAwake = true;
+  document.querySelectorAll<HTMLElement>('.dot-stop[data-dot="hero"]').forEach((el) => {
+    const s = get(el);
+    if (s) {
+      place(s);
+      wake(s, instant);
+    }
+  });
+}
 
 /** Find (or set up) Dot for a full-stop element. */
 function get(el: HTMLElement): Stop | null {
@@ -100,6 +121,7 @@ function get(el: HTMLElement): Stop | null {
     tap: null,
     sleepTimer: 0,
     stopLoop: null,
+    hero: el.dataset.dot === "hero",
   };
   // a fresh copy may carry the old copy's mid-animation look: reset it
   gsap.set([s.round, s.body], { clearProps: "transform" });
@@ -148,18 +170,25 @@ function place(s: Stop) {
 
 /* ——— eyes ——— */
 function track(s: Stop) {
-  if (!s.el.isConnected) return (s.stopLoop = null), false;
+  const watching = s.hero && heroAwake;
+  if (!s.el.isConnected || (watching && !heroVisible)) return (s.stopLoop = null), false;
   const r = s.svg.getBoundingClientRect();
   const cx = r.left + r.width / 2;
   const cy = r.top + r.height / 2;
+  const reach = watching ? H.lookReach : C.lookReach;
+  const recentTap = watching && performance.now() - lastTap.t < H.tapHoldMs;
   let tx = 0;
   let ty = 0;
-  if (s.tap) {
-    tx = clamp((s.tap.x - cx) / C.lookReach);
-    ty = clamp((s.tap.y - cy) / C.lookReach);
+  if (s.tap || recentTap) {
+    const t = recentTap ? lastTap : s.tap!;
+    tx = clamp((t.x - cx) / reach);
+    ty = clamp((t.y - cy) / reach);
   } else if (canHover() && pointer.active) {
-    tx = clamp((pointer.x - cx) / C.lookReach);
-    ty = clamp((pointer.y - cy) / C.lookReach);
+    tx = clamp((pointer.x - cx) / reach);
+    ty = clamp((pointer.y - cy) / reach);
+  } else if (watching && tilt.on) {
+    tx = tilt.x; // phones that share their tilt without asking
+    ty = tilt.y;
   } else {
     ty = scroll.dir * 0.8; // touch: he looks the way you're scrolling
   }
@@ -176,9 +205,15 @@ function track(s: Stop) {
 }
 
 /** dot.wake() — he rounds up, his eyes blink open and he starts looking around */
-function wake(s: Stop) {
+function wake(s: Stop, instant = false) {
   if (!s.el.classList.contains("is-dot")) return;
   clearTimeout(s.sleepTimer);
+  if (instant && !s.awake) {
+    s.awake = true;
+    gsap.killTweensOf([s.eyes, s.round]);
+    gsap.set(s.round, { scaleY: s.ratio, svgOrigin: "50 100" });
+    gsap.set(s.eyes, { opacity: 1, scaleY: 1, svgOrigin: "50 46" });
+  }
   if (!s.awake) {
     s.awake = true;
     gsap.killTweensOf([s.eyes, s.round]);
@@ -197,6 +232,7 @@ function wake(s: Stop) {
 
 /** dot.sleep() — after a while, his eyes slowly close and he settles back into the full stop */
 function sleepSoon(s: Stop, ms: number = C.awakeMs) {
+  if (s.hero && heroAwake) return; // the hero full stop never nods off (until Phase 7's sleepy mode)
   clearTimeout(s.sleepTimer);
   s.sleepTimer = window.setTimeout(() => {
     s.awake = false;
@@ -234,7 +270,10 @@ function adopt(el: HTMLElement) {
   if (!s) return;
   place(s);
   ro.observe(el);
-  io?.observe(el);
+  if (s.hero) {
+    heroIO?.observe(el);
+    if (heroAwake) wake(s, true); // a fresh copy of the hero stop: already awake
+  } else io?.observe(el);
 }
 
 function adoptAll(root: ParentNode = document) {
@@ -275,6 +314,43 @@ function startStops() {
     );
   }
 
+  // the hero full stop only spends frames while he's on screen
+  heroIO = new IntersectionObserver((entries) =>
+    entries.forEach((e) => {
+      heroVisible = e.isIntersecting;
+      const s = get(e.target as HTMLElement);
+      if (s && heroVisible && heroAwake && !s.stopLoop && !reduced()) s.stopLoop = onFrame(() => track(s));
+    })
+  );
+
+  // touch: a tap anywhere catches the hero's eye
+  document.addEventListener(
+    "pointerdown",
+    (e) => {
+      if (e.pointerType === "mouse") return;
+      lastTap.x = e.clientX;
+      lastTap.y = e.clientY;
+      lastTap.t = performance.now();
+    },
+    { passive: true }
+  );
+
+  // phones that report tilt without a permission prompt (we never ask on load)
+  type DOE = typeof DeviceOrientationEvent & { requestPermission?: unknown };
+  const DOEvent = (typeof window !== "undefined" && window.DeviceOrientationEvent) as DOE | undefined;
+  if (DOEvent && typeof DOEvent.requestPermission !== "function" && !canHover()) {
+    window.addEventListener(
+      "deviceorientation",
+      (e) => {
+        if (e.gamma == null || e.beta == null) return;
+        tilt.on = true;
+        tilt.x = clamp(e.gamma / 30);
+        tilt.y = clamp((e.beta - 45) / 30);
+      },
+      { passive: true }
+    );
+  }
+
   // headline animations swap elements for fresh copies: adopt the new ones
   new MutationObserver((records) => {
     for (const r of records)
@@ -308,7 +384,7 @@ function startStops() {
     [...((t as Element | null)?.closest?.("a, button")?.querySelectorAll<HTMLElement>(".dot-stop") ?? [])]
       .map(get)
       .filter((s): s is Stop => !!s);
-  document.addEventListener("focusin", (e) => inHost(e.target).forEach(wake));
+  document.addEventListener("focusin", (e) => inHost(e.target).forEach((s) => wake(s)));
   document.addEventListener("focusout", (e) => inHost(e.target).forEach((s) => sleepSoon(s)));
 
   // site-wide moments (e.g. the "type dot" easter egg in a later phase)

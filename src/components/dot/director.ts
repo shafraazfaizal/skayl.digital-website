@@ -100,3 +100,21 @@ export const canHover = () =>
 
 export const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 export const clamp = (v: number, lo = -1, hi = 1) => Math.max(lo, Math.min(hi, v));
+
+/* ——— visits (Phase 3): a flag and a count, kept on this device only ——— */
+/** Count this visit once per browser tab and say whether they've been before. */
+export function visit(): { count: number; returning: boolean } {
+  const R = DOT.returning;
+  try {
+    let n = Number(sessionStorage.getItem(R.sessionKey));
+    if (!n) {
+      n = (Number(localStorage.getItem(R.countKey)) || 0) + 1;
+      localStorage.setItem(R.countKey, String(n));
+      localStorage.setItem(R.seenKey, "1");
+      sessionStorage.setItem(R.sessionKey, String(n));
+    }
+    return { count: n, returning: n > 1 };
+  } catch {
+    return { count: 1, returning: false };
+  }
+}

@@ -32,6 +32,40 @@ export const DOT = {
      *  he rounds up into his true circle (s) */
     roundDur: 0.22,
   },
+  /** Phase 2 — the hero entrance (home page) */
+  hero: {
+    /** after the page loads, wait for "with you" to land before he drops (s) */
+    startDelay: 0.9,
+    /** while falling and landing his head is this many times the full stop */
+    landScale: 3,
+    /** he lands a little right of the full stop, then tucks into it (× full-stop width) */
+    landOffset: 1.3,
+    fall: 0.45,
+    tuck: 0.3,
+    /** awake in the hero, his eyes follow the pointer anywhere on the page:
+     *  distance (px) at which they reach full travel */
+    lookReach: 600,
+    /** touch: a tap anywhere holds his gaze for this long (ms) */
+    tapHoldMs: 2500,
+    /** remembered for this browser tab: the entrance plays once per visit */
+    sessionKey: "skayl:dot-entrance",
+  },
+  /** Phase 3 — the returning-visitor greeting. Stored on this device only:
+   *  a "been here before" flag and a visit count — nothing else, nothing sent. */
+  returning: {
+    seenKey: "skayl:dot-seen",
+    countKey: "skayl:dot-visits",
+    /** which visit this browser tab is (so a reload doesn't count again) */
+    sessionKey: "skayl:dot-visit",
+    /** arm up (s), then the wave: rotations (deg) swung through in turn */
+    armUp: 0.22,
+    swings: [-24, 14, -24, 14, -18, 0],
+    swing: 0.13,
+    /** happy squint: how far the eyes close (1 = open) */
+    squint: 0.35,
+    /** show the small "Welcome back." line under the hero */
+    welcomeLine: true,
+  },
   /** remembered on this device only: someone chose a calm page without Dot */
   hiddenKey: "skayl:dot-hidden",
 } as const;

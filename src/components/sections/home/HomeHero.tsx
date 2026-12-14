@@ -4,6 +4,7 @@ import { homeHero } from "@/content/home";
 import HomeWall from "./HomeWall";
 
 import DotStop from "@/components/dot/DotStop";
+import HeroDot from "@/components/dot/HeroDot";
 // 01 — Hero: SKAYL's position on the left; on the right, a single column of
 // real work drifting past (see HomeWall).
 export default function HomeHero() {
@@ -12,7 +13,7 @@ export default function HomeHero() {
       <Container>
         <div className="grid gap-8 md:min-h-[calc(100svh-9rem)] md:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] md:gap-8 lg:gap-12">
           <div className="flex flex-col justify-center gap-10 pt-6 md:gap-8 md:py-2">
-            <div className="flex flex-col gap-6 md:gap-7">
+            <div className="relative flex flex-col gap-6 md:gap-7">
               {/* <span data-cs="fade" data-cs-load className="text-[11px] uppercase tracking-[0.28em] text-muted md:text-xs">
                 {homeHero.eyebrow}
               </span> */}
@@ -27,7 +28,7 @@ export default function HomeHero() {
                     {i === homeHero.strong.length - 1 ? (
                       <>
                         {l.replace(/\.$/, "")}
-                        <DotStop />
+                        <DotStop hero />
                       </>
                     ) : (
                       l
@@ -35,6 +36,7 @@ export default function HomeHero() {
                   </span>
                 ))}
               </h1>
+              <HeroDot />
             </div>
 
             <div className="flex flex-col gap-7">

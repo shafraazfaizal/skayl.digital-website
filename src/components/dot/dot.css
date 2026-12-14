@@ -35,3 +35,49 @@
   width: var(--dot-hit);
   height: var(--dot-hit);
 }
+
+/* ——— Dot · the hero entrance ——— */
+/* the headline arrives without its full stop; Dot brings it */
+html.dot-entering .dot-stop[data-dot="hero"],
+html.dot-entering .dot-stop[data-dot="hero"] .dot-stop-art {
+  color: transparent;
+  visibility: hidden;
+}
+.dot-hero-fall {
+  position: absolute;
+  z-index: 60;
+  pointer-events: none;
+  visibility: hidden;
+  color: #0f0505;
+  will-change: transform;
+}
+.dot-hero-fall svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+/* ——— Dot · returning visitors ——— */
+/* sits in the space under the headline, so nothing on the page moves */
+.dot-welcome {
+  position: absolute;
+  left: 0;
+  top: calc(100% + 0.5rem);
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.4;
+  color: #5c5c5c;
+  animation: dot-welcome-in 0.6s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+@keyframes dot-welcome-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dot-welcome {
+    animation: none;
+  }
+}
