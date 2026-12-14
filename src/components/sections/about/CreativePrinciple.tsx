@@ -36,7 +36,7 @@ export default function CreativePrinciple() {
             </div>
 
             <div className="flex flex-col justify-end gap-6 md:pb-4">
-              <p data-cs="lines" className="display text-3xl leading-[1.05] md:text-[2.6rem]">
+              <p data-cs="lines" data-cs-reveal="lines" className="display text-3xl leading-[1.05] md:text-[2.6rem]">
                 {cp.lead}
               </p>
               <div data-cs="stagger" className="flex flex-col gap-5 text-[16px] leading-relaxed text-cream/65 md:text-[17px]">

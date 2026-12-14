@@ -12,7 +12,6 @@ export default function Commitments() {
           <div className="flex flex-col gap-6 md:sticky md:top-28 md:self-start">
             <span data-cs="fade" className="flex items-center gap-3 text-[11px] uppercase tracking-[0.28em] text-cream/55 md:text-xs">
               {c.eyebrow}
-              <span aria-hidden className="h-px w-10 bg-orange" />
             </span>
             <h2 className="display text-[2.7rem] leading-[0.98] md:text-6xl lg:text-7xl">
               {c.title.map((l, i) => (

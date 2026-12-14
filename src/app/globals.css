@@ -15,15 +15,33 @@ html {
 }
 
 /* Every headline in the display font gets the headline weight, even where a
-   component says font-normal (left over from Cal Sans, which had no bold). */
-html h1,
-html h2,
+   component says font-normal (left over from Cal Sans, which had no bold).
+   Small labels and eyebrows stay in the body font at their normal weight. */
 html .font-display,
 html .display,
 html .display-h1,
 html .display-h2,
 html .giant-heading {
   font-weight: var(--display-weight, 600) !important;
+}
+
+/* Headline reveals (and anything that animates in on page load) stay hidden
+   from first paint until their animation is set up, so nothing flashes up and
+   disappears before animating. Pure CSS: no script needed. Skipped for reduced
+   motion (nothing animates then), and if anything goes wrong they appear on
+   their own after 2.5s. */
+@media (prefers-reduced-motion: no-preference) {
+  [data-cs="lines"]:not(.cs-ready),
+  [data-cs-load]:not(.cs-ready),
+  [data-ct="line"]:not(.cs-ready) {
+    visibility: hidden;
+    animation: reveal-failsafe 0s linear 2.5s forwards;
+  }
+}
+@keyframes reveal-failsafe {
+  to {
+    visibility: visible;
+  }
 }
 
 @layer base {

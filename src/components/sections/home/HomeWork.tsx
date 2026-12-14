@@ -6,6 +6,7 @@ import { selectedWork } from "@/content/home";
 import { works } from "@/content/works";
 import MoreWork from "./MoreWork";
 
+import DotStop from "@/components/dot/DotStop";
 // 03 — Selected work. JMA UK leads as the flagship: a composition of the
 // platform's real screens. The other projects follow as a sideways-scrolling
 // sequence (MoreWork).
@@ -44,7 +45,7 @@ export default function HomeWork() {
                   {i === selectedWork.title.length - 1 ? (
                     <>
                       {l.replace(/\.$/, "")}
-                      <span className="text-orange">.</span>
+                      <DotStop />
                     </>
                   ) : (
                     l

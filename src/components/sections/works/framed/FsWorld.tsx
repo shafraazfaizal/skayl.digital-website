@@ -14,7 +14,6 @@ export default function FsWorld({ assets }: { assets: FsAssets }) {
           <div className="flex flex-col gap-6">
             <span data-cs="fade" className="flex items-center gap-3 text-[11px] uppercase tracking-[0.28em] text-muted md:text-xs">
               {world.eyebrow}
-              <span aria-hidden className="h-px w-10 bg-orange" />
             </span>
             <h2 className="display text-[3rem] leading-[0.92] sm:text-6xl md:text-7xl lg:text-8xl">
               {world.title.map((l, i) => (

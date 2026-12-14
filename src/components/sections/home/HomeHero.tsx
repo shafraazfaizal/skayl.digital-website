@@ -3,6 +3,7 @@ import Button from "@/components/ui/Button";
 import { homeHero } from "@/content/home";
 import HomeWall from "./HomeWall";
 
+import DotStop from "@/components/dot/DotStop";
 // 01 — Hero: SKAYL's position on the left; on the right, a single column of
 // real work drifting past (see HomeWall).
 export default function HomeHero() {
@@ -26,7 +27,7 @@ export default function HomeHero() {
                     {i === homeHero.strong.length - 1 ? (
                       <>
                         {l.replace(/\.$/, "")}
-                        <span className="text-orange">.</span>
+                        <DotStop />
                       </>
                     ) : (
                       l

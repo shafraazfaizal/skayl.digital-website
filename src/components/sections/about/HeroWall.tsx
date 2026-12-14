@@ -55,7 +55,7 @@ export default function HeroWall() {
             {[0, 1].map((copy) => (
               <div key={copy} className="flex flex-col gap-2.5 pb-2.5 md:gap-3 md:pb-3" aria-hidden={copy === 1 || undefined}>
                 {col.map((item, i) => (
-                  <Card key={`${copy}-${i}`} item={item} eager={copy === 0 && i < 2} />
+                  <Card key={`${copy}-${i}`} item={item} eager={i < 2} />
                 ))}
               </div>
             ))}

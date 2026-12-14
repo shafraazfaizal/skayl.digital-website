@@ -1,0 +1,37 @@
+/* ——— Dot · the full stop ——— */
+.dot-stop {
+  position: relative;
+}
+/* the marker that tells us where the baseline is */
+.dot-stop-base {
+  display: inline-block;
+  width: 0;
+  height: 0;
+  vertical-align: baseline;
+}
+.dot-stop-art {
+  position: absolute;
+  left: var(--dot-x, 0);
+  top: var(--dot-y, 0);
+  width: var(--dot-w, 0.165em);
+  height: var(--dot-h, 0.146em);
+  overflow: visible;
+  pointer-events: none;
+  visibility: hidden;
+}
+/* once placed, Dot replaces the glyph (which stays for layout & copy-paste) */
+.dot-stop.is-dot {
+  color: transparent;
+}
+.dot-stop.is-dot .dot-stop-art {
+  visibility: visible;
+}
+/* a comfortable tap target around a tiny full stop */
+.dot-stop.is-dot::after {
+  content: "";
+  position: absolute;
+  left: calc(var(--dot-cx) - var(--dot-hit) / 2);
+  top: calc(var(--dot-cy) - var(--dot-hit) / 2);
+  width: var(--dot-hit);
+  height: var(--dot-hit);
+}

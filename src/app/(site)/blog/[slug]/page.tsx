@@ -24,7 +24,7 @@ function BlockView({ b }: { b: Block }) {
   switch (b.type) {
     case "h2":
       return (
-        <h2 data-cs="lines" className="display mt-8 text-balance text-3xl leading-[1.05] md:mt-10 md:text-4xl">
+        <h2 data-cs="lines" data-cs-reveal="lines" className="display mt-8 text-balance text-3xl leading-[1.05] md:mt-10 md:text-4xl">
           {b.text}
         </h2>
       );
@@ -51,7 +51,6 @@ function BlockView({ b }: { b: Block }) {
         <figure data-cs="fade" className="my-4 overflow-hidden rounded-[22px] bg-ink px-6 py-8 text-cream md:-mx-10 md:my-8 md:rounded-[28px] md:px-10 md:py-10">
           <span className="flex items-center gap-3 text-[11px] uppercase tracking-[0.26em] text-cream/55">
             {b.kind}
-            <span aria-hidden className="h-px w-8 bg-orange" />
           </span>
           {b.arabic && (
             <p lang="ar" dir="rtl" className="mt-6 text-right font-serif text-[1.7rem] leading-[1.9] text-cream md:text-[2.1rem]">

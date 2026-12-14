@@ -35,7 +35,10 @@ export default function HomeWall() {
                   alt={copy === 0 ? `${it.title} — ${it.type}` : ""}
                   width={it.w}
                   height={it.h}
-                  loading={copy === 0 && i < 2 ? "eager" : "lazy"}
+                  // The loop's second copy repeats the same files, so the first few
+                  // are eager in both copies (same URLs, loaded once).
+                  loading={i < 3 ? "eager" : "lazy"}
+                  fetchPriority={copy === 0 && i < 2 ? "high" : undefined}
                   sizes="(max-width: 768px) 90vw, 40vw"
                   className="block h-auto w-full"
                 />

@@ -7,7 +7,7 @@ import { jakarta, notoSerifDisplay } from "./fonts";
 
 // JMA's own body font. Loaded only for this sample, so the case study shows
 // their real brand type, not SKAYL's Hanken Grotesk.
-const jmaInter = Inter({ subsets: ["latin"], weight: "400", display: "swap" });
+const jmaInter = Inter({ subsets: ["latin"], weight: "400", display: "swap", preload: false });
 
 const fontFor = {
   jakarta: `${jakarta.className} font-extrabold tracking-[-0.03em]`,

@@ -7,6 +7,7 @@ import { contact } from "@/content/contact";
 import { founders } from "@/content/about";
 import { publicAsset } from "@/lib/public-asset";
 
+import DotStop from "@/components/dot/DotStop";
 export const metadata: Metadata = {
   title: "Contact — SKAYL",
   description: "Tell us what you’re building. We reply within 24 hours with a clear next step — no obligation, no sales pressure.",
@@ -25,17 +26,16 @@ export default function ContactPage() {
             <div className="flex flex-col lg:col-span-5">
               <span data-ct="eyebrow" className="flex items-center gap-3 text-[11px] uppercase tracking-[0.28em] text-muted md:text-xs">
                 ({contact.eyebrow})
-                <span aria-hidden className="h-px w-10 bg-orange" />
               </span>
 
               <h1 className="display mt-8 text-[clamp(3.4rem,16vw,4.4rem)] leading-[0.92] tracking-[-0.02em] sm:text-7xl md:text-[3.4rem] lg:text-[5rem] xl:text-[5.6rem]">
                 {contact.title.map((l) => (
-                  <span key={l} className="-mb-[0.12em] block overflow-hidden pb-[0.12em]">
+                  <span key={l} className="-my-[0.14em] block overflow-hidden py-[0.14em]">
                     <span data-ct="line" className="block">
                       {l.endsWith(".") ? (
                         <>
                           {l.slice(0, -1)}
-                          <span className="text-orange">.</span>
+                          <DotStop />
                         </>
                       ) : (
                         l

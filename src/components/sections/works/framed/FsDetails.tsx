@@ -13,7 +13,6 @@ export default function FsDetails({ assets }: { assets: FsAssets }) {
           <div className="flex flex-col gap-6">
             <span data-cs="fade" className="flex items-center gap-3 text-[11px] uppercase tracking-[0.28em] text-muted md:text-xs">
               {details.eyebrow}
-              <span aria-hidden className="h-px w-10 bg-orange" />
             </span>
             <h2 className="display text-[2.6rem] leading-[0.95] sm:text-5xl md:text-6xl lg:text-7xl">
               {details.title.map((l, i) => (

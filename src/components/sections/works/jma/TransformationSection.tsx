@@ -7,6 +7,7 @@ import { useGSAP } from "@gsap/react";
 import Container from "@/components/ui/Container";
 import { jma } from "@/content/jma-case-study";
 
+import DotStop from "@/components/dot/DotStop";
 gsap.registerPlugin(ScrollTrigger, useGSAP);
 
 // 04 — The transformation. On desktop the section pins and scroll draws the
@@ -166,7 +167,7 @@ export default function TransformationSection() {
               data-climax
               className="display whitespace-nowrap pb-[0.2em] pr-[0.08em] text-[12.5vw] leading-[1] text-ink md:text-right md:text-[min(8.5vw,9.5rem)]"
             >
-              Digital ecosystem<span className="text-orange">.</span>
+              Digital ecosystem<DotStop />
             </p>
           </div>
         </Container>

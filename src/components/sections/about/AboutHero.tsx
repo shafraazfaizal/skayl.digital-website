@@ -2,6 +2,7 @@ import Container from "@/components/ui/Container";
 import HeroWall from "./HeroWall";
 import { aboutHero } from "@/content/about";
 
+import DotStop from "@/components/dot/DotStop";
 // 01 — Hero. The headline carries the page; beside it, a live wall of real
 // SKAYL work drifting past (see HeroWall).
 export default function AboutHero() {
@@ -26,7 +27,7 @@ export default function AboutHero() {
                     {i === aboutHero.title.length - 1 ? (
                       <>
                         {l.replace(/\.$/, "")}
-                        <span className="text-orange">.</span>
+                        <DotStop />
                       </>
                     ) : (
                       l

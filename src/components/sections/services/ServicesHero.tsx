@@ -6,6 +6,7 @@ import Container from "@/components/ui/Container";
 import { cn } from "@/lib/utils";
 import { eventAddOn, serviceChapters, servicesHero } from "@/content/services";
 
+import DotStop from "@/components/dot/DotStop";
 type StageItem = (typeof servicesHero.stage)[number] & { src: string };
 
 const INTERVAL = 3600;
@@ -45,13 +46,12 @@ export default function ServicesHero({ stage }: { stage: StageItem[] }) {
             <div className="flex flex-col gap-7 md:gap-9">
               <span data-cs="fade" data-cs-load className="flex items-center gap-3 text-[11px] uppercase tracking-[0.28em] text-muted md:text-xs">
                 ({servicesHero.eyebrow})
-                <span aria-hidden className="h-px w-10 bg-orange" />
               </span>
               <h1 className="display text-[12.6vw] leading-[0.88] sm:text-[10.5vw] md:text-[3.9rem] lg:text-[5.3rem] xl:text-[6.1rem] 2xl:text-[6.8rem]">
                 {servicesHero.title.map((l, i) => (
                   <span key={l} data-cs="lines" data-cs-load data-cs-delay={String(0.1 + i * 0.08)} className={cn("block whitespace-nowrap", i === 1 && "text-ink/45")}>
                     {l.replace(/\.$/, "")}
-                    <span className="text-orange">.</span>
+                    <DotStop />
                   </span>
                 ))}
               </h1>

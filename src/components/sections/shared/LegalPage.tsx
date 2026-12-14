@@ -3,6 +3,7 @@ import CaseStudyMotion from "@/components/case-study/CaseStudyMotion";
 import Container from "@/components/ui/Container";
 import type { LegalDoc } from "@/content/legal";
 
+import DotStop from "@/components/dot/DotStop";
 /**
  * Legal documents, set like the rest of the site: an editorial header with
  * "the short version", a sticky contents list on desktop, and numbered,
@@ -15,11 +16,10 @@ export default function LegalPage({ doc, other }: { doc: LegalDoc; other: { labe
         <Container>
           <span data-cs="fade" data-cs-load className="flex items-center gap-3 text-[11px] uppercase tracking-[0.28em] text-muted md:text-xs">
             Legal
-            <span aria-hidden className="h-px w-10 bg-orange" />
           </span>
           <h1 data-cs="lines" data-cs-load data-cs-delay="0.08" className="display mt-7 text-[13vw] leading-[0.92] sm:text-7xl md:text-8xl">
             {doc.title}
-            <span className="text-orange">.</span>
+            <DotStop />
           </h1>
           <p data-cs="fade" data-cs-load data-cs-delay="0.3" className="mt-6 text-[11px] uppercase tracking-[0.24em] text-muted">
             Last updated {doc.updated}

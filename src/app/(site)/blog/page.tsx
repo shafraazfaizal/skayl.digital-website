@@ -7,6 +7,7 @@ import BlogIndex, { type IndexPost } from "@/components/sections/blog/BlogIndex"
 import { publicAsset } from "@/lib/public-asset";
 import { posts, readingTime, topics } from "@/content/posts";
 
+import DotStop from "@/components/dot/DotStop";
 export const metadata: Metadata = {
   title: "Studio Notes — SKAYL",
   description: "Thinking on design, development, and building brands that mean it — notes from the SKAYL studio.",
@@ -44,14 +45,13 @@ export default function BlogPage() {
             <div className="flex flex-col gap-7">
               <span data-cs="fade" data-cs-load className="flex items-center gap-3 text-[11px] uppercase tracking-[0.28em] text-muted md:text-xs">
                 Studio notes
-                <span aria-hidden className="h-px w-10 bg-orange" />
               </span>
               <h1 className="display text-[15vw] leading-[0.9] sm:text-[11vw] md:text-[6rem] lg:text-[7.5rem]">
                 <span data-cs="lines" data-cs-load data-cs-delay="0.08" className="block">
                   Notes from
                 </span>
                 <span data-cs="lines" data-cs-load data-cs-delay="0.16" className="block">
-                  the studio<span className="text-orange">.</span>
+                  the studio<DotStop />
                 </span>
               </h1>
               <p data-cs="fade" data-cs-load data-cs-delay="0.4" className="max-w-md text-lg leading-relaxed text-muted md:text-xl">
@@ -83,7 +83,6 @@ export default function BlogPage() {
             <div className="flex flex-col gap-6 md:order-1">
               <span data-cs="fade" className="flex items-center gap-3 text-[11px] uppercase tracking-[0.28em] text-muted md:text-xs">
                 Featured
-                <span aria-hidden className="h-px w-10 bg-orange" />
               </span>
               <h2 data-cs="lines" className="display text-balance text-[2.5rem] leading-[1] sm:text-5xl lg:text-6xl">
                 <Link
@@ -91,7 +90,7 @@ export default function BlogPage() {
                   className="transition-colors duration-500 group-hover:text-ink/80 focus-visible:underline focus-visible:outline-none"
                 >
                   {featured.title}
-                  <span className="text-orange">.</span>
+                  <DotStop />
                 </Link>
               </h2>
               <p data-cs="fade" className="max-w-md text-[17px] leading-relaxed text-muted">
@@ -160,7 +159,6 @@ export default function BlogPage() {
             <div className="flex flex-col gap-5">
               <span data-cs="fade" className="flex items-center gap-3 text-[11px] uppercase tracking-[0.28em] text-cream/55 md:text-xs">
                 Studio perspective
-                <span aria-hidden className="h-px w-10 bg-orange" />
               </span>
               <p className="display text-[2.2rem] leading-[1.02] md:text-5xl lg:text-6xl">
                 <span data-cs="lines" className="block">

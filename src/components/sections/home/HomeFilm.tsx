@@ -4,12 +4,13 @@ import { useEffect, useRef, useState } from "react";
 import Container from "@/components/ui/Container";
 
 // The SKAYL launch film. Plays muted when it scrolls into view and pauses when
-// it leaves, like a silent editorial loop. 16:9 on desktop, 9:16 on phones —
-// only the visible one is ever loaded (preload="none" + play on view).
-// Sound design only — the film contains no music.
+// it leaves. 16:9 on tablets and desktops, 9:16 on phones — only the visible
+// one is ever loaded (preload="none" + play on view). No music in the film.
+// The first frame is used as the still until it plays (#t=0.1), and the
+// label reads the real running time from the file itself.
 const FILMS = {
-  wide: { src: "/video/skayl-film-16x9.mp4", poster: "/video/skayl-film-16x9.jpg" },
-  tall: { src: "/video/skayl-film-9x16.mp4", poster: "/video/skayl-film-9x16.jpg" },
+  wide: { src: "/video/SKAYL-launch-film-FINAL-v2-16x9.mp4" },
+  tall: { src: "/video/SKAYL-launch-film-FINAL-v2-9x16.mp4" },
 };
 
 export default function HomeFilm() {
@@ -19,6 +20,7 @@ export default function HomeFilm() {
   const [muted, setMuted] = useState(true);
   const [playing, setPlaying] = useState(false);
   const [reduced, setReduced] = useState(false);
+  const [seconds, setSeconds] = useState<number | null>(null);
 
   const active = () => {
     const wide = typeof window !== "undefined" && window.matchMedia("(min-width: 768px)").matches;
@@ -28,6 +30,17 @@ export default function HomeFilm() {
   useEffect(() => {
     const rm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     setReduced(rm);
+    // The running time comes from the file itself, read after hydration so
+    // the server and browser always render the same first label.
+    const videos = [wideRef.current, tallRef.current].filter((v): v is HTMLVideoElement => !!v);
+    const readLength = (v: HTMLVideoElement) => {
+      if (Number.isFinite(v.duration) && v.duration > 0) setSeconds(Math.round(v.duration));
+    };
+    const onMeta = (e: Event) => readLength(e.currentTarget as HTMLVideoElement);
+    videos.forEach((v) => {
+      if (v.readyState >= 1) readLength(v);
+      v.addEventListener("loadedmetadata", onMeta);
+    });
     const el = boxRef.current;
     if (!el) return;
     const io = new IntersectionObserver(
@@ -44,7 +57,10 @@ export default function HomeFilm() {
       { threshold: 0.45 }
     );
     io.observe(el);
-    return () => io.disconnect();
+    return () => {
+      io.disconnect();
+      videos.forEach((v) => v.removeEventListener("loadedmetadata", onMeta));
+    };
   }, []);
 
   const toggleSound = () => {
@@ -69,8 +85,9 @@ export default function HomeFilm() {
     muted: true,
     loop: true,
     playsInline: true,
-    preload: "none" as const,
-    className: "h-full w-full object-cover",
+    preload: "metadata" as const,
+    disablePictureInPicture: true,
+    className: "absolute inset-0 h-full w-full object-cover",
   };
 
   return (
@@ -78,20 +95,21 @@ export default function HomeFilm() {
       <Container>
         <div className="mb-8 flex items-end justify-between gap-6 md:mb-10">
           <span data-cs="fade" className="flex items-center gap-3 text-[11px] uppercase tracking-[0.28em] text-muted md:text-xs">
-            The studio in 34 seconds
-            <span aria-hidden className="h-px w-10 bg-orange" />
+            {seconds ? `The studio in ${seconds} seconds` : "The launch film"}
           </span>
         </div>
 
-        <div ref={boxRef} data-cs="clip" className="relative overflow-hidden rounded-[24px] bg-ink md:rounded-[32px]">
-          <div className="relative aspect-[9/16] md:hidden">
-            <video ref={tallRef} poster={FILMS.tall.poster} {...videoProps}>
-              <source src={FILMS.tall.src} type="video/mp4" />
+        <div ref={boxRef} data-cs="clip" className="relative mx-auto max-w-[calc(82svh*9/16)] overflow-hidden rounded-[24px] bg-ink md:max-w-none md:rounded-[32px]">
+          {/* phones: 9:16, never taller than the screen */}
+          <div className="relative aspect-[9/16] w-full md:hidden">
+            <video ref={tallRef} {...videoProps}>
+              <source src={`${FILMS.tall.src}#t=0.1`} type="video/mp4" />
             </video>
           </div>
-          <div className="relative hidden aspect-video md:block">
-            <video ref={wideRef} poster={FILMS.wide.poster} {...videoProps}>
-              <source src={FILMS.wide.src} type="video/mp4" />
+          {/* tablets and up: 16:9 */}
+          <div className="relative hidden aspect-video w-full md:block">
+            <video ref={wideRef} {...videoProps}>
+              <source src={`${FILMS.wide.src}#t=0.1`} type="video/mp4" />
             </video>
           </div>
 

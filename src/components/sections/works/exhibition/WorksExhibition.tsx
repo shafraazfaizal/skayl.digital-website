@@ -10,6 +10,7 @@ import { cn } from "@/lib/utils";
 import { workFilters, type WorkFilter } from "@/content/works";
 import ProjectShowcase, { type ShowcaseItem } from "./ProjectShowcase";
 
+import DotStop from "@/components/dot/DotStop";
 gsap.registerPlugin(ScrollTrigger, useGSAP);
 
 type Filter = "All" | WorkFilter;
@@ -189,14 +190,13 @@ export default function WorksExhibition({ items, disciplines }: { items: Showcas
             <div className="flex flex-col gap-8 lg:pr-14">
               <span data-cs="fade" data-cs-load className="flex items-center gap-3 text-[11px] uppercase tracking-[0.28em] text-muted md:text-xs">
                 (Selected work)
-                <span aria-hidden className="h-px w-10 bg-orange" />
               </span>
               <h1 className="display text-[11.4vw] leading-[0.92] sm:text-[8vw] md:text-[4.2rem] lg:text-[min(4.5vw,5.4rem)]">
                 <span data-cs="lines" data-cs-load data-cs-delay="0.08" className="block md:whitespace-nowrap">
                   Built with intention.
                 </span>
                 <span data-cs="lines" data-cs-load data-cs-delay="0.16" className="block text-ink/45 md:whitespace-nowrap">
-                  Delivered with precision<span className="text-orange">.</span>
+                  Delivered with precision<DotStop />
                 </span>
               </h1>
               <p data-cs="fade" data-cs-load data-cs-delay="0.4" className="max-w-lg text-[17px] leading-relaxed text-muted md:text-lg">
