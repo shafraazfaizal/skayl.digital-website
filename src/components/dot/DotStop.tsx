@@ -559,10 +559,17 @@ function startStops() {
   applyHidden();
 
   // site-wide moments: wake every full stop at once
+  // Every full stop on screen wakes at once and hops — including the hero Dot,
+  // who's already awake, so you always see it happen — then they all look at
+  // the pointer and (apart from the hero) drift back to sleep.
   bus.on("stops:wake", () =>
-    document.querySelectorAll<HTMLElement>(".dot-stop").forEach((el) => {
+    document.querySelectorAll<HTMLElement>(".dot-stop").forEach((el, i) => {
       const s = get(el);
-      if (s) {
+      if (!s) return;
+      const r = s.svg.getBoundingClientRect();
+      const onScreen = r.bottom > 0 && r.top < innerHeight;
+      if (onScreen && !heroDizzy) window.setTimeout(() => hop(s), i * 60);
+      else {
         wake(s);
         sleepSoon(s);
       }

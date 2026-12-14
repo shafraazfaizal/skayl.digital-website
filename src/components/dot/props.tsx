@@ -112,3 +112,13 @@ export const PROJECT_PROPS: Record<string, () => React.JSX.Element> = {
   "jma-uk": Megaphone,
   autovive: SprayKit,
 };
+
+/** 404 — a little map, held up while he looks around */
+export const Map = () => (
+  <g transform="translate(234 304) rotate(-8)">
+    <path d="M-10 -112 L26 -126 L62 -112 L98 -126 V-30 L62 -16 L26 -30 L-10 -16 Z" {...solid} />
+    <path d="M26 -126 V-30 M62 -112 V-16" {...line} strokeWidth={6} />
+    <path d="M4 -46 q14 -30 34 -20 q20 10 36 -30" {...line} strokeWidth={5} strokeDasharray="1 11" />
+    <path d="M70 -104 l12 12 M82 -104 l-12 12" {...line} strokeWidth={6} />
+  </g>
+);

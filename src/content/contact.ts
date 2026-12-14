@@ -12,8 +12,12 @@ export const contact = {
   calendlyUrl: "https://calendly.com/skaylhq/30min",
   phones: [
     { region: "UK", label: "UK enquiries", display: "+44 7760 636396", tel: "+447760636396" },
-    { region: "LK", label: "Sri Lanka enquiries", display: "+94 71 877 3300", tel: "+94718773300" },
+    { region: "LK", label: "Sri Lanka enquiries", display: "+94 77 322 6964", tel: "+94773226964" },
   ],
+  // Dot's corner bubble: "message us directly" opens a WhatsApp chat with this
+  // number (digits only, country code first). Swap the link for
+  // "sms:+94773226964" if you'd rather it opened a plain text message.
+  directMessage: { label: "WhatsApp us", href: "https://wa.me/94773226964" },
   location: "UK & Sri Lanka",
 };
 

@@ -247,3 +247,148 @@ html.dot-hidden .dot-hero-fall,
 html.dot-hidden .dot-z {
   display: none;
 }
+
+/* ——— Dot in the corner ——— */
+.dot-corner {
+  position: fixed;
+  right: max(12px, env(safe-area-inset-right));
+  bottom: max(6px, env(safe-area-inset-bottom));
+  z-index: 45;
+  display: flex;
+  align-items: flex-end;
+  gap: 6px;
+  transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.3s;
+}
+.dot-corner.is-away {
+  transform: translateY(110%);
+  opacity: 0;
+  pointer-events: none;
+}
+.dot-corner-fig {
+  display: block;
+  padding: 0;
+  background: none;
+  border: 0;
+  cursor: pointer;
+  visibility: hidden;
+}
+.dot-corner-fig svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.dot-corner-fig:focus-visible {
+  outline: 2px solid #e64a19;
+  outline-offset: 4px;
+  border-radius: 12px;
+}
+/* a soft cloud bubble with a tail pointing at him */
+.dot-corner-bubble {
+  position: relative;
+  max-width: 250px;
+  padding: 12px 16px;
+  border-radius: 20px 20px 6px 20px;
+  background: #f5f0e1;
+  border: 1.5px solid rgba(15, 5, 5, 0.85);
+  box-shadow: 0 18px 40px -18px rgba(15, 5, 5, 0.45);
+  font-family: var(--font-body);
+  visibility: hidden;
+  transform-origin: 100% 100%;
+}
+.dot-corner-bubble button:focus-visible,
+.dot-corner-bubble a:focus-visible {
+  outline: 2px solid #e64a19;
+  outline-offset: 3px;
+}
+.dot-corner-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  border-radius: 999px;
+  padding: 10px 16px;
+  font-size: 14px;
+  font-weight: 500;
+  white-space: nowrap;
+  transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.dot-corner-option:hover {
+  transform: translateX(2px);
+}
+@media (prefers-reduced-motion: reduce) {
+  .dot-corner,
+  .dot-corner-option {
+    transition: none;
+  }
+}
+html.dot-hidden .dot-corner {
+  display: none;
+}
+
+/* ——— Dot · 404 and loading ——— */
+.dot-lost {
+  color: #0f0505;
+}
+.dot-lost svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+html.dot-hidden .dot-lost {
+  display: none;
+}
+/* three Dot faces bouncing like a typing indicator — only for slow loads */
+.dot-loader {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 60vh;
+  opacity: 0;
+  animation: dot-loader-in 0.2s ease-out 0.3s forwards; /* never shows for a fast load */
+}
+.dot-loader svg {
+  width: 34px;
+  height: 34px;
+  color: #0f0505;
+  animation: dot-loader-bounce 1s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+}
+.dot-loader svg:nth-child(2) {
+  animation-delay: 0.15s;
+}
+.dot-loader svg:nth-child(3) {
+  animation-delay: 0.3s;
+}
+@keyframes dot-loader-in {
+  to {
+    opacity: 1;
+  }
+}
+@keyframes dot-loader-bounce {
+  0%,
+  60%,
+  100% {
+    transform: translateY(0);
+  }
+  30% {
+    transform: translateY(-12px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dot-loader svg {
+    animation: dot-loader-pulse 1.2s ease-in-out infinite;
+  }
+  .dot-loader svg:nth-child(2) {
+    animation-delay: 0.2s;
+  }
+  .dot-loader svg:nth-child(3) {
+    animation-delay: 0.4s;
+  }
+}
+@keyframes dot-loader-pulse {
+  50% {
+    opacity: 0.35;
+  }
+}

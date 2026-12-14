@@ -142,6 +142,30 @@ export const DOT = {
     /** wait at least this long between footer waves (ms) */
     waveEvery: 8000,
   },
+  /** The corner Dot: standing in the bottom-right corner with a speech bubble */
+  corner: {
+    height: 92,
+    heightPhone: 70,
+    /** he arrives once you've scrolled this much of a screen, or after this long (ms) */
+    afterScroll: 0.6,
+    afterMs: 12000,
+    /** the bubble's words — closed, and once opened */
+    ask: "Got a project in mind?",
+    askShort: "Project in mind?",
+    title: "Let’s get it sorted.",
+    /** remembered for this visit when someone closes him */
+    sessionKey: "skayl:dot-corner-closed",
+    /** pages where he stays away (the contact page already has its own Dot) */
+    skip: ["/contact"],
+  },
+  /** Phase 8 — the 404 page */
+  lost: {
+    height: 240,
+    heightPhone: 170,
+    /** his eyes search left and right: travel (SVG units) and one look (s) */
+    search: 9,
+    lookDur: 0.5,
+  },
   /** remembered on this device only: someone chose a calm page without Dot */
   hiddenKey: "skayl:dot-hidden",
 } as const;
