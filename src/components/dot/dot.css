@@ -131,3 +131,58 @@ html.dot-entering .dot-stop[data-dot="hero"] .dot-stop-art {
   height: 100%;
   overflow: visible;
 }
+
+/* ——— Dot · the contact form ——— */
+.dot-form {
+  position: absolute;
+  left: 40%; /* clear of the navigation's Contact button when he jumps out */
+  bottom: 100%;
+  pointer-events: none;
+  color: #0f0505;
+  z-index: 5;
+}
+/* he hides below the form's top edge: this window ends exactly on it */
+.dot-form-window {
+  position: relative;
+  overflow: hidden;
+}
+.dot-form-fig {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+}
+.dot-form-fig svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.dot-form-grip {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  transform: translateY(50%);
+  overflow: visible;
+}
+.dot-form-q {
+  position: absolute;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 22px;
+  line-height: 1;
+  color: #e64a19;
+  visibility: hidden;
+  opacity: 0;
+}
+.dot-form-burst {
+  position: absolute;
+  left: 50%;
+  bottom: 40%;
+}
+.dot-form-burst span {
+  position: absolute;
+  border-radius: 999px;
+  background: #e64a19;
+  translate: -50% -50%;
+}

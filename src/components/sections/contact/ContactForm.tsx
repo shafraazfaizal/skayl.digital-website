@@ -5,6 +5,7 @@ import { budgetOptions, contact, serviceOptions, timelineOptions, type Currency 
 import { MESSAGE_MIN, validateContact, type ContactErrors, type ContactInput } from "@/lib/contact-validation";
 import { cn } from "@/lib/utils";
 
+import { bus } from "@/components/dot/director";
 type Status = "idle" | "sending" | "sent" | "error";
 
 const EMPTY: ContactInput = { name: "", email: "", services: [], timeline: "", currency: "GBP", budget: "", message: "" };
@@ -112,7 +113,17 @@ export default function ContactForm() {
   }, []);
 
   useEffect(() => {
-    if (status === "sent") successRef.current?.focus();
+    if (status !== "sent") return;
+    const el = successRef.current;
+    if (!el) return;
+    // focus the message for screen readers without the browser's own jump,
+    // then bring it into view with room above for Dot's celebration
+    el.focus({ preventScroll: true });
+    const top = el.getBoundingClientRect().top;
+    if (top < 240 || top > window.innerHeight * 0.6) {
+      const smooth = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      window.scrollTo({ top: window.scrollY + top - 260, behavior: smooth ? "smooth" : "auto" });
+    }
   }, [status]);
 
   const set = <K extends keyof ContactInput>(k: K, val: ContactInput[K]) => {
@@ -140,6 +151,7 @@ export default function ContactForm() {
     setErrors(errs);
     if (Object.keys(errs).length) {
       setStatus("idle");
+      bus.emit("form:error"); // Dot tilts his head
       const first = (["name", "email", "services", "message"] as const).find((k) => errs[k]);
       const el = formRef.current?.querySelector<HTMLElement>(`[data-field="${first}"] input, [data-field="${first}"] textarea`);
       el?.focus();
@@ -161,11 +173,13 @@ export default function ContactForm() {
       }
       setSentTo(v.email.trim());
       setStatus("sent");
+      bus.emit("form:sent"); // Dot jumps out and celebrates
       setV((p) => ({ ...EMPTY, currency: p.currency }));
       setTouched({});
       setAttempted(false);
     } catch (err) {
       setStatus("error");
+      bus.emit("form:error");
       setServerError(err instanceof Error ? err.message : "Something went wrong. Please try again.");
     }
   }
@@ -188,7 +202,7 @@ export default function ContactForm() {
       <div
         ref={successRef}
         tabIndex={-1}
-        className="flex min-h-[520px] flex-col justify-between gap-12 border-t border-ink pt-8 outline-none"
+        className="flex min-h-[520px] flex-col justify-between gap-12 border-t border-line pt-8 outline-none"
         role="status"
         aria-live="polite"
       >
@@ -198,7 +212,7 @@ export default function ContactForm() {
             Thank you
           </span>
           <p className="display text-5xl leading-[0.95] md:text-6xl">
-            Message sent <span className="text-orange">→</span>
+            Got it<span className="text-orange">.</span>
             <br />
             <span className="text-ink/35">We’ll be in touch.</span>
           </p>
@@ -220,7 +234,7 @@ export default function ContactForm() {
   const sending = status === "sending";
 
   return (
-    <form ref={formRef} onSubmit={onSubmit} noValidate aria-busy={sending} className="flex flex-col" aria-describedby={id("reply")}>
+    <form ref={formRef} onSubmit={onSubmit} noValidate aria-busy={sending} className="flex flex-col border-t border-line pt-8" aria-describedby={id("reply")}>
       <div data-ct="fields" className="flex flex-col gap-7">
         {/* name + email */}
         <div className="grid gap-7 sm:grid-cols-2 sm:gap-8 md:grid-cols-1 lg:grid-cols-2">

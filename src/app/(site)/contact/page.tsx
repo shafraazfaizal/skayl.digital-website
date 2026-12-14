@@ -8,6 +8,7 @@ import { founders } from "@/content/about";
 import { publicAsset } from "@/lib/public-asset";
 
 import DotStop from "@/components/dot/DotStop";
+import FormDot from "@/components/dot/FormDot";
 export const metadata: Metadata = {
   title: "Contact — SKAYL",
   description: "Tell us what you’re building. We reply within 24 hours with a clear next step — no obligation, no sales pressure.",
@@ -132,7 +133,9 @@ export default function ContactPage() {
             </div>
 
             {/* ——— right: the form ——— */}
-            <div data-ct="form" className="lg:col-span-6 lg:pt-2">
+            <div data-ct="form" className="relative lg:col-span-6 lg:mt-2">
+              {/* Dot peeks over the form's top edge (see FormDot) */}
+              <FormDot />
               <ContactForm />
             </div>
           </div>

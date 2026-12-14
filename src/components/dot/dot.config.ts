@@ -96,6 +96,24 @@ export const DOT = {
     /** phones: how long he stays up after the card passes mid-screen (ms) */
     touchUpMs: 2500,
   },
+  /** Phase 6 — the contact form */
+  form: {
+    /** his full height (px) when he jumps out to celebrate */
+    height: 170,
+    heightPhone: 128,
+    /** peeking: the line across his face (SVG units) that sits on the form's edge */
+    peekLine: 150,
+    /** eye travel (SVG units) and how quickly they follow the caret (0–1) */
+    lookX: 10,
+    lookY: 8,
+    lookLerp: 0.2,
+    /** a validation error: head tilt (deg) and how long the "?" shows (s) */
+    tilt: -14,
+    puzzled: 1,
+    /** a successful send: confetti dots, and how long the celebration lasts (s) */
+    confetti: 16,
+    celebrate: 1.2,
+  },
   /** remembered on this device only: someone chose a calm page without Dot */
   hiddenKey: "skayl:dot-hidden",
 } as const;
